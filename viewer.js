@@ -54,6 +54,14 @@
     }
     setPoints(points) { this.points = points; this.rebuild(); }
     setSection(sec) { this.sec = sec; this.rebuild(); }
+    // покрокова побудова: {sides:[[a,b]], aux:[{a,b}], points:[{p,name,aux}]}
+    setOverlay(ov) {
+      this.overlay = ov;
+      // підлаштувати масштаб, щоб було видно допоміжні точки поза тілом
+      this.fitR = 0;
+      if (ov && this.body) ov.points.forEach((q) => (this.fitR = Math.max(this.fitR, v.dist(q.p, this.body.center))));
+      this.rebuild();
+    }
 
     rebuild() {
       const g = this.group;
@@ -92,6 +100,24 @@
         }
         this.sec.pts.forEach((q) => { if (!q.vertex && !this.points.some((p) => v.dist(p.pos, q.p) < 1e-6)) this._dot(q.p, secCol, 0.6); });
       }
+      // хід побудови
+      if (this.overlay) {
+        const ov = this.overlay, auxCol = C.aux || '#8b5cf6';
+        ov.sides.forEach(([a, b]) => { const fi = faceOfSegment(B, a, b); this.secObjs.push(this._seg(a, b, secCol, fi >= 0 ? [fi] : null, 2)); });
+        ov.aux.forEach(({ a, b }) => {
+          const geo = new THREE.BufferGeometry().setFromPoints([T(a), T(b)]);
+          const l = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: new THREE.Color(auxCol), dashSize: B.radius * 0.05, gapSize: B.radius * 0.03, linewidth: 2 }));
+          l.computeLineDistances();
+          g.add(l);
+        });
+        const vlabels = Object.keys(B.V).map((l) => B.V[l]);
+        ov.points.forEach((q) => {
+          this._dot(q.p, q.aux ? auxCol : secCol, q.aux ? 0.8 : 0.7);
+          const isVertex = vlabels.some((p) => v.dist(p, q.p) < 1e-6);
+          const isUser = this.points.some((p) => v.dist(p.pos, q.p) < 1e-6);
+          if (!isVertex && !isUser) this._label(q.p, q.name, q.aux ? 'x' : 's');
+        });
+      }
       // вершины
       Object.keys(B.V).forEach((l) => this._label(B.V[l], lab(l), 'v'));
       // точки пользователя
@@ -123,7 +149,7 @@
 
     _camPos() {
       const fit = 1.12 / Math.tan((this.camera.fov / 2) * Math.PI / 180) / Math.min(1, this.camera.aspect || 1);
-      const r = this.body ? this.body.radius * fit / this.zoom : 10;
+      const r = this.body ? Math.max(this.body.radius, this.fitR || 0) * fit / this.zoom : 10;
       const c = this.body ? T(this.body.center) : new THREE.Vector3();
       return new THREE.Vector3(c.x + r * Math.sin(this.phi) * Math.sin(this.theta), c.y + r * Math.cos(this.phi), c.z + r * Math.sin(this.phi) * Math.cos(this.theta));
     }

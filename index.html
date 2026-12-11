@@ -39,6 +39,19 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .labels { position: absolute; inset: 0; pointer-events: none; }
 .lbl { position: absolute; left: 0; top: 0; font: 600 13px/1 -apple-system, "SF Pro Text", Roboto, sans-serif; color: var(--text); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg); white-space: nowrap; }
 .lbl.p { color: var(--accent); font-size: 14px; }
+.lbl.s { color: #d97706; }
+.lbl.x { color: #8b5cf6; }
+.stepbar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--bg) 88%, transparent); border-radius: 12px; padding: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+.stepbar span { flex: 1; font-size: 13px; font-weight: 600; text-align: center; }
+.stepbar button { width: 38px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-text); font-weight: 700; }
+.steps-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.steps-nav .cnt { flex: 1; text-align: center; color: var(--hint); font-size: 13px; }
+.step-box { background: var(--bg2); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.step-box b { display: block; margin-bottom: 4px; }
+.rule { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #8b5cf6; margin-bottom: 4px; }
+.opt { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--bg2); margin-top: 8px; font-size: 14px; }
+.opt.ok { background: color-mix(in srgb, var(--ok) 18%, var(--bg2)); }
+.opt.bad { background: color-mix(in srgb, var(--bad) 16%, var(--bg2)); }
 .vtools { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
 .vtools button { width: 36px; height: 36px; border-radius: 10px; background: var(--bg2); display: grid; place-items: center; font-size: 17px; opacity: .92; }
 .vhint { position: absolute; left: 10px; bottom: 8px; right: 54px; font-size: 12px; color: var(--hint); pointer-events: none; z-index: 2; }
@@ -104,6 +117,7 @@ nav.tabs button.on .i { filter: none; opacity: 1; }
       <button id="bSpin" title="Обертання">↻</button>
       <button id="bEye" title="Невидимі лінії">👁</button>
     </div>
+    <div class="stepbar" id="stepBar" style="display:none"><button id="bPrev2">◀</button><span id="stepBarT"></span><button id="bNext2">▶</button></div>
     <div class="vhint" id="buildHint">Торкніться ребра, щоб поставити точку. Потрібно 3 точки.</div>
   </div>
   <div class="card">
@@ -117,6 +131,27 @@ nav.tabs button.on .i { filter: none; opacity: 1; }
     <div id="pointList"></div>
   </div>
   <div class="card" id="results"></div>
+  <div class="card" id="stepsCard" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <h3>Хід побудови</h3>
+      <button class="btn main" id="bSteps">▶ Будувати по кроках</button>
+    </div>
+    <div id="stepsBody" style="display:none">
+      <div class="step-box" id="stepBox"></div>
+      <div class="steps-nav">
+        <button class="btn" id="sPrev">◀</button>
+        <span class="cnt" id="sCnt"></span>
+        <button class="btn" id="sNext">▶</button>
+      </div>
+      <button class="btn wide" id="sExit" style="margin-top:8px">Показати весь переріз</button>
+    </div>
+  </div>
+  <div class="card" id="expCard">
+    <h3>🔬 Досліди</h3>
+    <div class="sub" style="margin-top:4px">Натисніть «Поставити», роздивіться креслення й оберіть відповідь.</div>
+    <div class="chips" id="expChips" style="margin-top:10px"></div>
+    <div id="expBody" style="margin-top:10px"></div>
+  </div>
 </section>
 
 <section class="screen" id="s-train">
@@ -168,10 +203,11 @@ nav.tabs button.on .i { filter: none; opacity: 1; }
 </nav>
 <div class="toast" id="toast"></div>
 
-<script src="geom.js?v=6"></script>
-<script src="viewer.js?v=6"></script>
-<script src="tasks.js?v=6"></script>
-<script src="theory.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="geom.js?v=9"></script>
+<script src="viewer.js?v=9"></script>
+<script src="tasks.js?v=7"></script>
+<script src="steps.js?v=9"></script>
+<script src="theory.js?v=7"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

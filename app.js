@@ -126,7 +126,7 @@
     return `${lab(p.edge.a)}${lab(p.edge.b)}, ${nice(p.t / (1 - p.t), 12).replace('/', ':')}${nice(p.t / (1 - p.t), 12).includes('/') ? '' : ':1'}`;
   }
 
-  let lastSec = null;
+  let lastSec = null, curSec = null, curPlane = null, stepsRes = null, stepIdx = 0;
   function update() {
     pts.forEach((p, i) => (p.name = NAMES[i]));
     renderPointList();
@@ -137,7 +137,13 @@
       plane = planeFrom(pts[0].pos, pts[1].pos, pts[2].pos);
       if (plane) sec = section(body, plane);
     }
+    buildViewer.setOverlay(null);
     buildViewer.setSection(sec);
+    $('#stepBar').style.display = 'none'; $('#buildHint').style.display = '';
+    curSec = sec; curPlane = plane; stepsRes = null;
+    $('#stepsBody').style.display = 'none';
+    $('#bSteps').style.display = '';
+    $('#stepsCard').style.display = sec && !sec.onFace ? '' : 'none';
     $('#buildHint').textContent = pts.length < 3 ? `Торкніться ребра, щоб поставити точку (${pts.length}/3). Дотик до точки — видалити.` : 'Обертайте пальцем, щипок — масштаб.';
     if (pts.length < 3) { R.innerHTML = `<div class="empty">Поставте ще ${3 - pts.length} ${pts.length === 2 ? 'точку' : 'точки'}, і переріз побудується автоматично.</div>`; return; }
     if (!plane) { R.innerHTML = '<div class="empty">Точки лежать на одній прямій — площину не визначено.</div>'; haptic('warning'); return; }
@@ -175,6 +181,106 @@
     update();
   }
   $('#bRandom').addEventListener('click', randomSection);
+
+  // ---------- Хід побудови ----------
+  const RULES = { connect: 'Дві точки в одній грані', line: 'Пряма в площині грані', parallel: 'Паралельні грані', trace: 'Метод слідів', done: 'Готово' };
+  function showStep() {
+    const st = stepsRes.steps[stepIdx];
+    const S = Steps.stateAt(stepsRes, stepIdx);
+    buildViewer.setOverlay({ sides: S.doneSides, aux: S.aux, points: S.points });
+    buildViewer.setSection(S.final ? curSec : null);
+    $('#stepBox').innerHTML = `<span class="rule">${RULES[st.rule]}</span><b>${st.title}</b>${st.text}`;
+    $('#sCnt').textContent = `Крок ${stepIdx + 1} з ${stepsRes.steps.length}`;
+    $('#stepBar').style.display = 'flex';
+    $('#buildHint').style.display = 'none';
+    $('#stepBarT').textContent = `${stepIdx + 1}/${stepsRes.steps.length} · ${st.title}`;
+    $('#sPrev').disabled = stepIdx === 0;
+    $('#sNext').disabled = stepIdx === stepsRes.steps.length - 1;
+    $('#sPrev').style.opacity = stepIdx === 0 ? .4 : 1;
+    $('#sNext').style.opacity = stepIdx === stepsRes.steps.length - 1 ? .4 : 1;
+  }
+  $('#bSteps').addEventListener('click', () => {
+    if (!curSec) return;
+    stepsRes = Steps.build(body, pts, curPlane, curSec);
+    stepIdx = 0;
+    $('#stepsBody').style.display = '';
+    $('#bSteps').style.display = 'none';
+    haptic('tap');
+    showStep();
+  });
+  $('#bPrev2').addEventListener('click', () => $('#sPrev').click());
+  $('#bNext2').addEventListener('click', () => $('#sNext').click());
+  const hideBar = () => { $('#stepBar').style.display = 'none'; $('#buildHint').style.display = ''; };
+  $('#sPrev').addEventListener('click', () => { if (stepIdx > 0) { stepIdx--; haptic('tap'); showStep(); } });
+  $('#sNext').addEventListener('click', () => { if (stepIdx < stepsRes.steps.length - 1) { stepIdx++; haptic('tap'); showStep(); } });
+  $('#sExit').addEventListener('click', () => { hideBar(); $('#stepsBody').style.display = 'none'; $('#bSteps').style.display = ''; buildViewer.setOverlay(null); buildViewer.setSection(curSec); });
+
+  // ---------- Досліди ----------
+  const EXPERIMENTS = [
+    {
+      t: 'Шестикутник', bodyId: 'cube', setup: [['A', 'B', 1 / 2], ['B', 'C', 1 / 2], ['C', 'C1', 1 / 2]],
+      q: 'Площина проходить через середини ребер AB, BC і CC₁ куба. Яка фігура вийде в перерізі?',
+      opts: ['Квадрат', 'Правильний шестикутник', 'Рівнобедрений трикутник'], ok: 1,
+      why: 'Площина проходить через середини шести ребер куба, і всі сторони перерізу рівні — це правильний шестикутник.',
+    },
+    {
+      t: 'Піраміда', bodyId: 'pyr3', setup: [['S', 'A', 1 / 2], ['A', 'B', 1 / 2], ['B', 'C', 1 / 2]],
+      q: 'Чи може переріз трикутної піраміди SABC бути пʼятикутником?',
+      opts: ['Так, якщо площина проходить через вершину', 'Ні: у піраміди 4 грані, а в кожній грані не більше однієї сторони перерізу', 'Так, якщо взяти точки ближче до основи'], ok: 1,
+      why: 'Кожна сторона перерізу лежить у своїй грані. Граней чотири, отже, сторін не більше чотирьох.',
+    },
+    {
+      t: 'Призма', bodyId: 'prism3', setup: 'pentagon',
+      q: 'Скільки найбільше сторін може мати переріз трикутної призми?',
+      opts: ['3', '4', '5'], ok: 2,
+      why: 'У трикутної призми 5 граней (2 основи і 3 бічні), тож переріз може бути пʼятикутником — як на кресленні.',
+    },
+    {
+      t: 'Паралельні грані', bodyId: 'cube', setup: [['A', 'B', 1 / 4], ['B', 'C', 1 / 2], ['A1', 'D1', 1 / 2]],
+      q: 'Площина перетинає нижню і верхню грані куба. Як розташовані сторони перерізу в цих гранях?',
+      opts: ['Паралельні', 'Перпендикулярні', 'Мимобіжні'], ok: 0,
+      why: 'Якщо дві паралельні площини перетнути третьою, лінії перетину паралельні. Саме цим правилом будують сторону в протилежній грані.',
+    },
+  ];
+  let expIdx = 0;
+  function findEdge(a, b) {
+    const e = body.edges.find((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a));
+    return e;
+  }
+  function setupExperiment(ex) {
+    bodyId = ex.bodyId;
+    renderBodyChips();
+    body = BODIES[bodyId].make(params[bodyId]);
+    buildViewer.setBody(body);
+    if (ex.setup === 'pentagon') {
+      for (let i = 0; i < 500; i++) {
+        randomSection();
+        if (curSec && curSec.pts.length === 5) break;
+      }
+    } else {
+      pts = ex.setup.map(([a, b, t]) => { const e = findEdge(a, b); return mkPoint(e, e.a === a ? t : 1 - t); });
+      update();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function renderExperiments() {
+    $('#expChips').innerHTML = EXPERIMENTS.map((e, i) => `<button class="chip ${i === expIdx ? 'on' : ''}" data-x="${i}">${i + 1}. ${e.t}</button>`).join('');
+    $('#expChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { expIdx = +b.dataset.x; haptic('tap'); renderExperiments(); }));
+    const ex = EXPERIMENTS[expIdx];
+    $('#expBody').innerHTML = `<div style="font-weight:600">${ex.q}</div>
+      <button class="btn" id="xSet" style="margin-top:8px">📍 Поставити</button>
+      ${ex.opts.map((o, i) => `<button class="opt" data-o="${i}">${o}</button>`).join('')}
+      <div class="sub" id="xWhy" style="margin-top:8px"></div>`;
+    $('#xSet').addEventListener('click', () => { haptic('tap'); setupExperiment(ex); });
+    $('#expBody').querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => {
+      const ok = +b.dataset.o === ex.ok;
+      b.classList.add(ok ? 'ok' : 'bad');
+      if (ok) $('#expBody').querySelector(`[data-o="${ex.ok}"]`).classList.add('ok');
+      $('#xWhy').textContent = (ok ? '✅ Так! ' : '❌ Не зовсім. ') + (ok ? ex.why : 'Поставте точки й подивіться на креслення.');
+      haptic(ok ? 'success' : 'error');
+    }));
+  }
+  renderExperiments();
   $('#bClear').addEventListener('click', () => { pts = []; update(); });
   $('#bReset').addEventListener('click', () => buildViewer.resetView());
   $('#bEye').addEventListener('click', () => { buildViewer.hideHidden = !buildViewer.hideHidden; buildViewer.dirty = true; $('#bEye').style.opacity = buildViewer.hideHidden ? .45 : .92; haptic('tap'); });

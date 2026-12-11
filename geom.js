@@ -199,6 +199,12 @@
       if (Math.abs(a - b) < 1e-6 && Math.abs(b - c) < 1e-6) return 'правильний трикутник';
       if (Math.abs(a - b) < 1e-6 || Math.abs(b - c) < 1e-6 || Math.abs(a - c) < 1e-6) return 'рівнобедрений трикутник';
     }
+    if (n >= 5) {
+      const P = sec.pts.map((q) => q.p);
+      const L = P.map((p, i) => v.dist(p, P[(i + 1) % n]));
+      const Rr = P.map((p) => v.dist(p, sec.center));
+      if (L.every((x) => Math.abs(x - L[0]) < 1e-6) && Rr.every((x) => Math.abs(x - Rr[0]) < 1e-6)) return 'правильний ' + SHAPE[n];
+    }
     return SHAPE[n] || n + '-кутник';
   }
 
