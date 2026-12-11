@@ -39,20 +39,27 @@
     return `точка ${name} лежить на ребрі ${a}${b}, причому ${a}${name} : ${name}${b} = ${r[0]} : ${r[1]}`;
   }
 
-  function generate(typeWanted) {
+  // Рівні складності: які тіла і які відношення
+  const LEVELS = {
+    base: { title: 'Базовий', bodies: ['cube'], ratios: [[1, 1]], vertex: 0.4 },
+    mid: { title: 'Середній', bodies: ['cube', 'box', 'prism3'], ratios: RATIOS, vertex: 0.3 },
+    hard: { title: 'Складний', bodies: ['pyr4', 'pyr3', 'tetra', 'prism3', 'box'], ratios: RATIOS, vertex: 0.25 },
+  };
+  function generate(typeWanted, level) {
+    const L = LEVELS[level] || null;
     for (let attempt = 0; attempt < 400; attempt++) {
-      const pre = R(PRESETS);
+      const pre = R(L ? PRESETS.filter((p) => L.bodies.includes(p.id)) : PRESETS);
       const P = pre.p();
       const body = BODIES[pre.id].make(P);
       const type = typeWanted || R(Object.keys(TYPES));
       const edges = [...body.edges].sort(() => Math.random() - 0.5).slice(0, 3);
       const pts = edges.map((e, i) => {
-        const useVertex = i === 2 && Math.random() < 0.3;
+        const useVertex = i === 2 && Math.random() < (L ? L.vertex : 0.3);
         if (useVertex) {
           const l = Math.random() < 0.5 ? e.a : e.b;
           return { name: NAMES[i], vertex: l, pos: body.V[l], text: `${NAMES[i]} — вершина ${lab(l)}` };
         }
-        const r = R(RATIOS);
+        const r = R(L ? L.ratios : RATIOS);
         const t = r[0] / (r[0] + r[1]);
         return { name: NAMES[i], edge: e, t, pos: v.lerp(body.V[e.a], body.V[e.b], t), text: describePoint(NAMES[i], e, r) };
       });
@@ -98,7 +105,7 @@
       task.solution = solve(task);
       return task;
     }
-    return generate();
+    return generate(typeWanted);
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -163,5 +170,5 @@
     return Math.abs(x - task.answer) <= Math.max(0.011, Math.abs(task.answer) * 0.005);
   }
 
-  G.Tasks = { generate, check, TYPES, ratioStr };
+  G.Tasks = { generate, check, TYPES, LEVELS, ratioStr };
 })(window);

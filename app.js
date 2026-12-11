@@ -177,17 +177,25 @@
   $('#bRandom').addEventListener('click', randomSection);
   $('#bClear').addEventListener('click', () => { pts = []; update(); });
   $('#bReset').addEventListener('click', () => buildViewer.resetView());
+  $('#bEye').addEventListener('click', () => { buildViewer.hideHidden = !buildViewer.hideHidden; buildViewer.dirty = true; $('#bEye').style.opacity = buildViewer.hideHidden ? .45 : .92; haptic('tap'); });
   $('#bSpin').addEventListener('click', () => { buildViewer.autoRotate = !buildViewer.autoRotate; buildViewer.dirty = true; });
 
   // ---------- Тренажёр ----------
   let task = null, typeFilter = null, answered = false, hinted = false;
+  let level = null;
+  function renderLevelChips() {
+    const all = [[null, 'Будь-яка складність'], ...Object.entries(Tasks.LEVELS).map(([k, l]) => [k, l.title])];
+    $('#levelChips').innerHTML = all.map(([k, t]) => `<button class="chip ${k === level ? 'on' : ''}" data-l="${k || ''}">${t}</button>`).join('');
+    $('#levelChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { haptic('tap'); level = b.dataset.l || null; renderLevelChips(); nextTask(); }));
+  }
   function renderTypeChips() {
     const all = [[null, 'Усі типи'], ...Object.entries(Tasks.TYPES)];
     $('#typeChips').innerHTML = all.map(([k, t]) => `<button class="chip ${k === typeFilter ? 'on' : ''}" data-t="${k || ''}">${t}</button>`).join('');
     $('#typeChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { haptic('tap'); typeFilter = b.dataset.t || null; renderTypeChips(); nextTask(); }));
   }
   function nextTask() {
-    task = Tasks.generate(typeFilter);
+    task = Tasks.generate(typeFilter, level);
+    $('#taskBadge').dataset.level = level || '';
     answered = false; hinted = false;
     $('#taskBadge').textContent = Tasks.TYPES[task.type];
     $('#taskText').textContent = task.text;
@@ -306,6 +314,7 @@
   Store.load(() => { if (current === 'stats') renderStats(); });
   renderBodyChips();
   renderTypeChips();
+  renderLevelChips();
   makeBody(true);
   // открыть нужный раздел по параметру запуска (t.me/bot?startapp=train)
   const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('tab');

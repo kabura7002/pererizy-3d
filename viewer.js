@@ -141,7 +141,7 @@
       const cm = [cp.x, -cp.z, cp.y];
       const front = this.body.faceData.map((f) => v.dot(f.n, v.sub(cm, f.center)) > 0);
       const vis = (o) => !o.faces || o.faces.some((fi) => front[fi]);
-      [...this.edgeObjs, ...this.secObjs].forEach((o) => { const s = vis(o); o.solid.visible = s; o.dashed.visible = !s; });
+      [...this.edgeObjs, ...this.secObjs].forEach((o) => { const s = vis(o); o.solid.visible = s; o.dashed.visible = !s && !this.hideHidden; });
       this.renderer.render(this.scene, cam);
       // подписи
       const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
