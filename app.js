@@ -13,9 +13,9 @@
     try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
     try { tg.setHeaderColor && tg.setHeaderColor('secondary_bg_color'); tg.setBackgroundColor && tg.setBackgroundColor('secondary_bg_color'); } catch (e) {}
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (u && u.first_name) $('#hello').textContent = `Привет, ${u.first_name}! Постройте сечение — поставьте 3 точки на рёбрах.`;
+    if (u && u.first_name) $('#hello').textContent = `Привіт, ${u.first_name}! Побудуйте переріз — поставте 3 точки на ребрах.`;
   }
-  if (!$('#hello').textContent) $('#hello').textContent = 'Постройте сечение: поставьте 3 точки на рёбрах многогранника.';
+  if (!$('#hello').textContent) $('#hello').textContent = 'Побудуйте переріз: поставте 3 точки на ребрах многогранника.';
 
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const colors = () => ({ line: css('--text') || '#111', accent: css('--accent') || '#2481cc', section: '#f59e0b' });
@@ -103,7 +103,7 @@
           <select data-i="${i}" data-f="e">${opts}</select>
           <select data-i="${i}" data-f="t">${RATIO_OPTS.map(([t, s]) => `<option value="${t}">${s.replace('вершина 1', lab(p.edge.a)).replace('вершина 2', lab(p.edge.b))}</option>`).join('')}</select>
           <button class="x" data-del="${i}">✕</button></div>`).join('')
-      : '<div class="empty">Нажмите на ребро на чертеже или «Случайно»</div>';
+      : '<div class="empty">Торкніться ребра на кресленні або «Випадково»</div>';
     pts.forEach((p, i) => {
       $(`select[data-i="${i}"][data-f="e"]`).value = body.edges.indexOf(p.edge);
       const tSel = $(`select[data-i="${i}"][data-f="t"]`);
@@ -138,29 +138,27 @@
       if (plane) sec = section(body, plane);
     }
     buildViewer.setSection(sec);
-    $('#buildHint').textContent = pts.length < 3 ? `Нажмите на ребро, чтобы поставить точку (${pts.length}/3). Касание точки — удалить.` : 'Вращайте пальцем, щипок — масштаб.';
-    if (pts.length < 3) { R.innerHTML = `<div class="empty">Поставьте ещё ${3 - pts.length} ${pts.length === 2 ? 'точку' : 'точки'}, и сечение построится автоматически.</div>`; return; }
-    if (!plane) { R.innerHTML = '<div class="empty">Точки лежат на одной прямой — плоскость не определена.</div>'; haptic('warning'); return; }
-    if (!sec) { R.innerHTML = '<div class="empty">Плоскость лишь касается многогранника.</div>'; return; }
+    $('#buildHint').textContent = pts.length < 3 ? `Торкніться ребра, щоб поставити точку (${pts.length}/3). Дотик до точки — видалити.` : 'Обертайте пальцем, щипок — масштаб.';
+    if (pts.length < 3) { R.innerHTML = `<div class="empty">Поставте ще ${3 - pts.length} ${pts.length === 2 ? 'точку' : 'точки'}, і переріз побудується автоматично.</div>`; return; }
+    if (!plane) { R.innerHTML = '<div class="empty">Точки лежать на одній прямій — площину не визначено.</div>'; haptic('warning'); return; }
+    if (!sec) { R.innerHTML = '<div class="empty">Площина лише дотикається до многогранника.</div>'; return; }
     if (sec !== lastSec) { Store.data.built = (Store.data.built || 0) + 1; Store.save(); lastSec = sec; }
     const cos = Math.abs(plane.n[2]);
     const tgA = cos > 1e-9 ? Math.sqrt(Math.max(0, 1 - cos * cos)) / cos : Infinity;
     const angDeg = Math.acos(Math.min(1, cos)) * 180 / Math.PI;
-    const raw = plane.raw, d = v.dot(raw, pts[0].pos);
-    const k = (x) => nice(x) || x.toFixed(3);
-    const eq = [['x', raw[0]], ['y', raw[1]], ['z', raw[2]]].filter(([, c]) => Math.abs(c) > 1e-9).map(([n, c], i) => `${c < 0 ? '−' : i ? '+' : ''}${k(Math.abs(c)) === '1' ? '' : k(Math.abs(c))}${n}`).join(' ') + (Math.abs(d) > 1e-9 ? ` ${d > 0 ? '−' : '+'} ${k(Math.abs(d))}` : '') + ' = 0';
+    const eq = Geo.planeEq(plane.raw, pts[0].pos).text;
     const dists = Object.keys(body.V).map((l) => [l, v.dot(plane.n, body.V[l]) - plane.d]).filter(([, x]) => Math.abs(x) > 1e-9);
     const cut = sec.pts.filter((q) => q.edge && !pts.some((p) => v.dist(p.pos, q.p) < 1e-6));
     R.innerHTML = `
-      <h3 style="margin-bottom:10px">Сечение: ${shapeName(sec)}</h3>
+      <h3 style="margin-bottom:10px">Переріз: ${shapeName(sec)}</h3>
       <div class="stats">
-        <div class="stat"><div class="k">Площадь</div><div class="val">${fmt(sec.area)}</div></div>
+        <div class="stat"><div class="k">Площа</div><div class="val">${fmt(sec.area)}</div></div>
         <div class="stat"><div class="k">Периметр</div><div class="val">${fmt(sec.per)}</div></div>
-        <div class="stat"><div class="k">Угол с основанием</div><div class="val">${angDeg.toFixed(1).replace('.', ',')}°</div></div>
-        <div class="stat"><div class="k">tg угла</div><div class="val">${isFinite(tgA) ? fmt(tgA) : '∞ (90°)'}</div></div>
-        ${cut.length ? `<div class="stat full"><div class="k">Плоскость пересекает рёбра</div><div class="val" style="font-size:14px;font-weight:600">${cut.map((q) => `${lab(q.edge.a)}${lab(q.edge.b)} в отношении ${Tasks.ratioStr(q.t / (1 - q.t))}`).join('<br>')}</div></div>` : ''}
-        <div class="stat full"><div class="k">Уравнение плоскости (начало координат — ${body.id === 'cube' || body.id === 'box' ? 'A' : 'центр основания'})</div><div class="val" style="font-size:14px">${eq}</div></div>
-        <div class="stat full"><div class="k">Расстояния от вершин до плоскости</div><div class="val" style="font-size:14px;font-weight:600">${dists.map(([l, x]) => `${lab(l)}: ${fmt(Math.abs(x))}`).join(' · ')}</div></div>
+        <div class="stat"><div class="k">Кут з основою</div><div class="val">${angDeg.toFixed(1).replace('.', ',')}°</div></div>
+        <div class="stat"><div class="k">tg кута</div><div class="val">${isFinite(tgA) ? fmt(tgA) : '∞ (90°)'}</div></div>
+        ${cut.length ? `<div class="stat full"><div class="k">Площина перетинає ребра</div><div class="val" style="font-size:14px;font-weight:600">${cut.map((q) => `${lab(q.edge.a)}${lab(q.edge.b)} у відношенні ${Tasks.ratioStr(q.t / (1 - q.t))}`).join('<br>')}</div></div>` : ''}
+        <div class="stat full"><div class="k">Рівняння площини (початок координат — ${body.id === 'cube' || body.id === 'box' ? 'A' : 'центр основи'})</div><div class="val" style="font-size:14px">${eq}</div></div>
+        <div class="stat full"><div class="k">Відстані від вершин до площини</div><div class="val" style="font-size:14px;font-weight:600">${dists.map(([l, x]) => `${lab(l)}: ${fmt(Math.abs(x))}`).join(' · ')}</div></div>
       </div>`;
     haptic('success');
   }
@@ -184,7 +182,7 @@
   // ---------- Тренажёр ----------
   let task = null, typeFilter = null, answered = false, hinted = false;
   function renderTypeChips() {
-    const all = [[null, 'Все типы'], ...Object.entries(Tasks.TYPES)];
+    const all = [[null, 'Усі типи'], ...Object.entries(Tasks.TYPES)];
     $('#typeChips').innerHTML = all.map(([k, t]) => `<button class="chip ${k === typeFilter ? 'on' : ''}" data-t="${k || ''}">${t}</button>`).join('');
     $('#typeChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { haptic('tap'); typeFilter = b.dataset.t || null; renderTypeChips(); nextTask(); }));
   }
@@ -208,7 +206,7 @@
     if (!task) return;
     const val = $('#ans').value;
     const ok = Tasks.check(task, val);
-    if (ok === null) { toast('Не понимаю ответ. Примеры: 12, 2√3, 3/4, 1:2'); haptic('warning'); return; }
+    if (ok === null) { toast('Не розумію відповідь. Приклади: 12, 2√3, 3/4, 1:2'); haptic('warning'); return; }
     const D = Store.data;
     const bt = D.byType[task.type] || (D.byType[task.type] = [0, 0]);
     if (!answered) {
@@ -223,7 +221,7 @@
     $('#ans').className = ok ? 'ok' : 'bad';
     const v = $('#verdict');
     v.className = 'verdict ' + (ok ? 'ok' : 'bad');
-    v.textContent = ok ? `Верно! ${D.streak > 1 ? '🔥 Серия: ' + D.streak : '🎉'}` : 'Пока неверно. Попробуйте ещё раз или откройте решение.';
+    v.textContent = ok ? `Правильно! ${D.streak > 1 ? '🔥 Серія: ' + D.streak : '🎉'}` : 'Поки неправильно. Спробуйте ще раз або відкрийте розвʼязання.';
     haptic(ok ? 'success' : 'error');
     if (ok) { trainViewer.setSection(task.sec); $('#solution').classList.add('show'); }
     updateMainButton(ok);
@@ -231,7 +229,7 @@
   $('#bCheck').addEventListener('click', checkAnswer);
   $('#ans').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); } });
   $('#bNext').addEventListener('click', () => { haptic('tap'); nextTask(); });
-  $('#bHint').addEventListener('click', () => { hinted = true; trainViewer.setSection(task.sec); haptic('tap'); toast('Сечение: ' + shapeName(task.sec)); });
+  $('#bHint').addEventListener('click', () => { hinted = true; trainViewer.setSection(task.sec); haptic('tap'); toast('Переріз: ' + shapeName(task.sec)); });
   $('#bSol').addEventListener('click', () => { hinted = true; $('#solution').classList.toggle('show'); trainViewer.setSection(task.sec); });
   $('#tReset').addEventListener('click', () => trainViewer.resetView());
   document.querySelectorAll('.keys button').forEach((b) => b.addEventListener('click', () => {
@@ -248,7 +246,7 @@
     if (mbHandler) MB.offClick(mbHandler);
     if (current === 'train') {
       const next = solved || (answered && $('#ans').classList.contains('ok'));
-      MB.setText(next ? 'Следующая задача' : 'Проверить ответ');
+      MB.setText(next ? 'Наступна задача' : 'Перевірити відповідь');
       mbHandler = next ? nextTask : checkAnswer;
       MB.onClick(mbHandler);
       MB.show();
@@ -260,7 +258,7 @@
   $('#theoryList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => openArticle(+b.dataset.i)));
   function openArticle(i) {
     haptic('tap');
-    $('#article').innerHTML = THEORY[i].html + `<div style="margin-top:14px"><button class="btn wide" id="aBack">← К списку тем</button></div>`;
+    $('#article').innerHTML = THEORY[i].html + `<div style="margin-top:14px"><button class="btn wide" id="aBack">← До списку тем</button></div>`;
     $('#article').style.display = 'block';
     $('#theoryList').style.display = 'none';
     $('#aBack').addEventListener('click', closeArticle);
@@ -286,18 +284,18 @@
     const today = D.days[new Date().toISOString().slice(0, 10)] || 0;
     $('#statsBox').innerHTML = `
       <div class="stats">
-        <div class="stat"><div class="k">Решено верно</div><div class="val">${D.solved}</div></div>
-        <div class="stat"><div class="k">Точность</div><div class="val">${pct}%</div></div>
-        <div class="stat"><div class="k">Серия / рекорд</div><div class="val">🔥 ${D.streak} / ${D.best}</div></div>
-        <div class="stat"><div class="k">Сегодня задач</div><div class="val">${today}</div></div>
-        <div class="stat full"><div class="k">Построено сечений в конструкторе</div><div class="val">${D.built || 0}</div></div>
+        <div class="stat"><div class="k">Розвʼязано правильно</div><div class="val">${D.solved}</div></div>
+        <div class="stat"><div class="k">Точність</div><div class="val">${pct}%</div></div>
+        <div class="stat"><div class="k">Серія / рекорд</div><div class="val">🔥 ${D.streak} / ${D.best}</div></div>
+        <div class="stat"><div class="k">Задач сьогодні</div><div class="val">${today}</div></div>
+        <div class="stat full"><div class="k">Побудовано перерізів у конструкторі</div><div class="val">${D.built || 0}</div></div>
       </div>
-      <h3 style="margin-top:16px">По типам задач</h3>${rows}
-      <button class="btn wide" id="bResetStats" style="margin-top:16px">Сбросить прогресс</button>`;
+      <h3 style="margin-top:16px">За типами задач</h3>${rows}
+      <button class="btn wide" id="bResetStats" style="margin-top:16px">Скинути прогрес</button>`;
     $('#bResetStats').addEventListener('click', () => {
       const doIt = () => { Store.data = { solved: 0, tries: 0, streak: 0, best: 0, byType: {}, built: 0, days: {} }; Store.save(); renderStats(); };
-      if (tg && tg.showConfirm && tg.isVersionAtLeast('6.2')) tg.showConfirm('Сбросить весь прогресс?', (ok) => ok && doIt());
-      else if (confirm('Сбросить весь прогресс?')) doIt();
+      if (tg && tg.showConfirm && tg.isVersionAtLeast('6.2')) tg.showConfirm('Скинути весь прогрес?', (ok) => ok && doIt());
+      else if (confirm('Скинути весь прогрес?')) doIt();
     });
   }
 

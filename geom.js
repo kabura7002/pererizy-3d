@@ -55,27 +55,27 @@
       make: ({ a }) => box(a, a, a, 'cube', 'куб ABCDA₁B₁C₁D₁'),
     },
     box: {
-      title: 'Параллелепипед', params: [{ key: 'a', label: 'AB', def: 4 }, { key: 'b', label: 'AD', def: 3 }, { key: 'c', label: 'AA₁', def: 2 }],
-      make: ({ a, b, c }) => box(a, b, c, 'box', 'прямоугольный параллелепипед ABCDA₁B₁C₁D₁'),
+      title: 'Паралелепіпед', params: [{ key: 'a', label: 'AB', def: 4 }, { key: 'b', label: 'AD', def: 3 }, { key: 'c', label: 'AA₁', def: 2 }],
+      make: ({ a, b, c }) => box(a, b, c, 'box', 'прямокутний паралелепіпед ABCDA₁B₁C₁D₁'),
     },
     prism3: {
-      title: 'Тр. призма', params: [{ key: 'a', label: 'AB', def: 4 }, { key: 'h', label: 'AA₁', def: 4 }],
+      title: 'Трик. призма', params: [{ key: 'a', label: 'AB', def: 4 }, { key: 'h', label: 'AA₁', def: 4 }],
       make: ({ a, h }) => prism(3, a, h),
     },
     prism6: {
-      title: '6-уг. призма', params: [{ key: 'a', label: 'AB', def: 2 }, { key: 'h', label: 'AA₁', def: 3 }],
+      title: '6-кутна призма', params: [{ key: 'a', label: 'AB', def: 2 }, { key: 'h', label: 'AA₁', def: 3 }],
       make: ({ a, h }) => prism(6, a, h),
     },
     pyr4: {
-      title: '4-уг. пирамида', params: [{ key: 'a', label: 'AB', def: 4 }, { key: 'h', label: 'высота', def: 3 }],
+      title: '4-кутна піраміда', params: [{ key: 'a', label: 'AB', def: 4 }, { key: 'h', label: 'висота', def: 3 }],
       make: ({ a, h }) => pyramid(4, a, h),
     },
     pyr3: {
-      title: '3-уг. пирамида', params: [{ key: 'a', label: 'AB', def: 6 }, { key: 'h', label: 'высота', def: 4 }],
+      title: '3-кутна піраміда', params: [{ key: 'a', label: 'AB', def: 6 }, { key: 'h', label: 'висота', def: 4 }],
       make: ({ a, h }) => pyramid(3, a, h),
     },
     tetra: {
-      title: 'Тетраэдр', params: [{ key: 'a', label: 'ребро', def: 6 }],
+      title: 'Тетраедр', params: [{ key: 'a', label: 'ребро', def: 6 }],
       make: ({ a }) => tetra(a),
     },
   };
@@ -105,7 +105,7 @@
     const L = LET.slice(0, n).split('');
     const faces = [L, L.map((l) => l + '1')];
     L.forEach((l, i) => { const m = L[(i + 1) % n]; faces.push([l, m, m + '1', l + '1']); });
-    const nm = n === 3 ? 'правильная треугольная призма ABCA₁B₁C₁' : 'правильная шестиугольная призма ABCDEFA₁B₁C₁D₁E₁F₁';
+    const nm = n === 3 ? 'правильна трикутна призма ABCA₁B₁C₁' : 'правильна шестикутна призма ABCDEFA₁B₁C₁D₁E₁F₁';
     return finalize({ id: 'prism' + n, name: nm, V, faces, baseZ: 0 });
   }
   function pyramid(n, a, h) {
@@ -116,14 +116,14 @@
     const L = LET.slice(0, n).split('');
     const faces = [L];
     L.forEach((l, i) => faces.push([l, L[(i + 1) % n], 'S']));
-    const nm = n === 3 ? 'правильная треугольная пирамида SABC' : 'правильная четырёхугольная пирамида SABCD';
+    const nm = n === 3 ? 'правильна трикутна піраміда SABC' : 'правильна чотирикутна піраміда SABCD';
     return finalize({ id: 'pyr' + n, name: nm, V, faces, baseZ: 0 });
   }
   function tetra(a) {
     const base = polyBase(3, a);
     const h = a * Math.sqrt(2 / 3);
     const V = { A: base[0], B: base[1], C: base[2], D: [0, 0, h] };
-    return finalize({ id: 'tetra', name: 'правильный тетраэдр ABCD', V, faces: [['A', 'B', 'C'], ['A', 'B', 'D'], ['B', 'C', 'D'], ['C', 'A', 'D']], baseZ: 0 });
+    return finalize({ id: 'tetra', name: 'правильний тетраедр ABCD', V, faces: [['A', 'B', 'C'], ['A', 'B', 'D'], ['B', 'C', 'D'], ['C', 'A', 'D']], baseZ: 0 });
   }
 
   // ---------- Плоскость и сечение ----------
@@ -178,7 +178,7 @@
     return bd < 1e-5 ? best : -1;
   }
 
-  const SHAPE = { 3: 'треугольник', 4: 'четырёхугольник', 5: 'пятиугольник', 6: 'шестиугольник' };
+  const SHAPE = { 3: 'трикутник', 4: 'чотирикутник', 5: 'пʼятикутник', 6: 'шестикутник' };
   function shapeName(sec) {
     const n = sec.pts.length;
     if (n === 4) {
@@ -189,17 +189,17 @@
       if (p1 && p2) {
         const rect = Math.abs(v.dot(s[0], s[1])) < 1e-6;
         const rh = Math.abs(v.len(s[0]) - v.len(s[1])) < 1e-6;
-        return rect && rh ? 'квадрат' : rect ? 'прямоугольник' : rh ? 'ромб' : 'параллелограмм';
+        return rect && rh ? 'квадрат' : rect ? 'прямокутник' : rh ? 'ромб' : 'паралелограм';
       }
-      if (p1 || p2) return 'трапеция';
+      if (p1 || p2) return 'трапеція';
     }
     if (n === 3) {
       const P = sec.pts.map((q) => q.p);
       const a = v.dist(P[0], P[1]), b = v.dist(P[1], P[2]), c = v.dist(P[2], P[0]);
-      if (Math.abs(a - b) < 1e-6 && Math.abs(b - c) < 1e-6) return 'правильный треугольник';
-      if (Math.abs(a - b) < 1e-6 || Math.abs(b - c) < 1e-6 || Math.abs(a - c) < 1e-6) return 'равнобедренный треугольник';
+      if (Math.abs(a - b) < 1e-6 && Math.abs(b - c) < 1e-6) return 'правильний трикутник';
+      if (Math.abs(a - b) < 1e-6 || Math.abs(b - c) < 1e-6 || Math.abs(a - c) < 1e-6) return 'рівнобедрений трикутник';
     }
-    return SHAPE[n] || n + '-угольник';
+    return SHAPE[n] || n + '-кутник';
   }
 
   // ---------- Форматирование чисел ----------
@@ -219,7 +219,7 @@
     for (let q = 1; q <= maxDen; q++) {
       const s = (ax * q) ** 2;
       const n = Math.round(s);
-      if (n > 0 && n < 200000 && Math.abs(s - n) < 1e-6 * Math.max(1, s)) {
+      if (n > 0 && n < 20000 && Math.abs(s - n) < 1e-7) {
         let a = 1, b = n;
         for (let k = Math.floor(Math.sqrt(n)); k > 1; k--) if (b % (k * k) === 0) { a *= k; b /= k * k; break; }
         if (b === 1) continue;
@@ -237,12 +237,38 @@
     if (n && n !== dec.replace(',', '.')) return n.includes('√') || n.includes('/') ? `${n} ≈ ${dec}` : n;
     return n || '≈ ' + dec;
   }
+  // Рівняння площини з цілими коефіцієнтами (якщо можливо): ax + by + cz + d = 0
+  function planeEq(raw, P) {
+    let k = [...raw, -(raw[0] * P[0] + raw[1] * P[1] + raw[2] * P[2])];
+    const mx = Math.max(...k.map(Math.abs));
+    k = k.map((x) => x / mx);
+    let ints = null;
+    for (let m = 1; m <= 120 && !ints; m++) {
+      const t = k.map((x) => x * m);
+      if (t.every((x) => Math.abs(x - Math.round(x)) < 1e-7)) ints = t.map(Math.round);
+    }
+    if (ints) {
+      const g = ints.reduce((a, b) => gcd(a, b), 0) || 1;
+      k = ints.map((x) => x / g);
+      if (k.find((x) => x !== 0) < 0) k = k.map((x) => -x);
+    }
+    const num = (x) => nice(Math.abs(x)) || Math.abs(x).toFixed(3);
+    let out = '';
+    ['x', 'y', 'z'].forEach((name, i) => {
+      const c = k[i];
+      if (Math.abs(c) < 1e-9) return;
+      const n = num(c), body = (n === '1' ? '' : n) + name;
+      out += out ? (c < 0 ? ' − ' : ' + ') + body : (c < 0 ? '−' : '') + body;
+    });
+    if (Math.abs(k[3]) > 1e-9) out += (k[3] < 0 ? ' − ' : ' + ') + num(k[3]);
+    return { k, text: out + ' = 0' };
+  }
   const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
   const lab = (s) => String(s).replace(/\d/g, (d) => SUB[d]);
 
   // ---------- Разбор ответа: 2√3, 4sqrt(2)/3, 1:2, 0,75 ----------
   function parseAnswer(str) {
-    let s = String(str).trim().toLowerCase().replace(/,/g, '.').replace(/\s+/g, '').replace(/−/g, '-').replace(/корень/g, '√').replace(/sqrt/g, '√').replace(/×/g, '*').replace(/÷/g, '/');
+    let s = String(str).trim().toLowerCase().replace(/,/g, '.').replace(/\s+/g, '').replace(/−/g, '-').replace(/корінь/g, '√').replace(/корень/g, '√').replace(/sqrt/g, '√').replace(/×/g, '*').replace(/÷/g, '/');
     if (!s) return NaN;
     if (/^[^:]+:[^:]+$/.test(s)) { const [a, b] = s.split(':'); return parseAnswer(a) / parseAnswer(b); }
     let i = 0;
@@ -277,5 +303,5 @@
     try { const x = expr(); return i === s.length ? x : NaN; } catch (e) { return NaN; }
   }
 
-  G.Geo = { v, BODIES, planeFrom, section, faceOfSegment, shapeName, nice, fmt, lab, parseAnswer, gcd };
+  G.Geo = { planeEq, v, BODIES, planeFrom, section, faceOfSegment, shapeName, nice, fmt, lab, parseAnswer, gcd };
 })(window);

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Сечения 3D</title>
+<title>Перерізи 3D</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
@@ -100,17 +100,17 @@ nav.tabs button.on .i { filter: none; opacity: 1; }
   </div>
   <div class="vbox" id="buildBox">
     <div class="vtools">
-      <button id="bReset" title="Сбросить вид">⟲</button>
-      <button id="bSpin" title="Вращение">↻</button>
+      <button id="bReset" title="Скинути вигляд">⟲</button>
+      <button id="bSpin" title="Обертання">↻</button>
     </div>
-    <div class="vhint" id="buildHint">Нажмите на ребро, чтобы поставить точку. Нужно 3 точки.</div>
+    <div class="vhint" id="buildHint">Торкніться ребра, щоб поставити точку. Потрібно 3 точки.</div>
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <h3>Точки сечения</h3>
+      <h3>Точки перерізу</h3>
       <div class="row">
-        <button class="btn" id="bRandom">🎲 Случайно</button>
-        <button class="btn" id="bClear">Очистить</button>
+        <button class="btn" id="bRandom">🎲 Випадково</button>
+        <button class="btn" id="bClear">Очистити</button>
       </div>
     </div>
     <div id="pointList"></div>
@@ -131,45 +131,45 @@ nav.tabs button.on .i { filter: none; opacity: 1; }
   </div>
   <div class="card">
     <div class="answer">
-      <input id="ans" inputmode="decimal" autocomplete="off" placeholder="Ответ: 12, 2√3, 3/4, 1:2">
+      <input id="ans" inputmode="decimal" autocomplete="off" placeholder="Відповідь: 12, 2√3, 3/4, 1:2">
     </div>
     <div class="keys">
       <button data-k="√">√</button><button data-k="/">/</button><button data-k=":">:</button><button data-k="(">(</button><button data-k=")">)</button><button data-k="back">⌫</button>
     </div>
     <div class="verdict" id="verdict"></div>
     <div class="row" style="margin-top:10px">
-      <button class="btn main" id="bCheck">Проверить</button>
-      <button class="btn" id="bHint">💡 Показать сечение</button>
-      <button class="btn" id="bSol">Решение</button>
-      <button class="btn" id="bNext">Дальше →</button>
+      <button class="btn main" id="bCheck">Перевірити</button>
+      <button class="btn" id="bHint">💡 Показати переріз</button>
+      <button class="btn" id="bSol">Розвʼязання</button>
+      <button class="btn" id="bNext">Далі →</button>
     </div>
     <div class="solution" id="solution"></div>
   </div>
 </section>
 
 <section class="screen" id="s-theory">
-  <div class="title">Теория к №14</div>
+  <div class="title">Теорія до №14</div>
   <div class="card" id="theoryList"></div>
   <div class="card article" id="article" style="display:none"></div>
 </section>
 
 <section class="screen" id="s-stats">
-  <div class="title">Прогресс</div>
+  <div class="title">Прогрес</div>
   <div class="card" id="statsBox"></div>
 </section>
 
 <nav class="tabs" id="tabs">
   <button data-s="build" class="on"><span class="i">🧊</span>Конструктор</button>
-  <button data-s="train"><span class="i">🎯</span>Тренажёр</button>
-  <button data-s="theory"><span class="i">📘</span>Теория</button>
-  <button data-s="stats"><span class="i">📈</span>Прогресс</button>
+  <button data-s="train"><span class="i">🎯</span>Тренажер</button>
+  <button data-s="theory"><span class="i">📘</span>Теорія</button>
+  <button data-s="stats"><span class="i">📈</span>Прогрес</button>
 </nav>
 <div class="toast" id="toast"></div>
 
-<script src="geom.js?v=3"></script>
-<script src="viewer.js?v=3"></script>
-<script src="tasks.js?v=3"></script>
-<script src="theory.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="geom.js?v=5"></script>
+<script src="viewer.js?v=5"></script>
+<script src="tasks.js?v=5"></script>
+<script src="theory.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
